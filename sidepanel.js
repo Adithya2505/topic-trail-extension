@@ -430,3 +430,17 @@ async function init() {
   }
 }
 init();
+
+import { mountAgent } from './agent-panel.js';
+mountAgent(sample => ({
+  preferences: sample ? { topic: 'Neural networks', level: 'beginner' } : preferences(),
+  youtubeKey: apiKey, favourites: [...favouriteChannels],
+  async save(name, videos) {
+    let next = createPlaylist(playlists, name);
+    const id = next.at(-1).id;
+    for (const video of videos) next = addToPlaylist(next, id, video);
+    await persistPlaylists(next);
+    activePlaylistId = id;
+    renderSaved();
+  }
+}));

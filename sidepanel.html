@@ -44,6 +44,25 @@
         <div id="search-hint" class="search-hint"><span id="search-label">Press Enter in the topic box to find videos</span><kbd>↵ Enter</kbd></div>
       </form>
 
+      
+      <form id="agent">
+        <div class="section-top"><h2>Playlist agent</h2><span class="eyebrow">GEMINI</span></div>
+        <fieldset id="agent-inputs">
+          <p>Build and save a local playlist within a total time limit. Live search uses your topic and filters above.</p>
+          <div class="filter-row"><div><label for="agent-source">Video source</label><select id="agent-source"><option value="live">Live YouTube</option><option value="sample">Neural net sample</option></select></div>
+          <div><label for="minutes">Total minutes</label><input id="minutes" type="number" min="1" max="1440" required value="45"></div></div>
+          <button type="button" id="agent-demo" class="text-button">Try 3 sample chapters in 45 minutes</button>
+          <label for="goal">Learning goal (optional)</label><textarea id="goal" rows="3" maxlength="450" placeholder="Start with an overview, then find a hands-on example."></textarea>
+          <label for="agent-key">Gemini API key (session only)</label><input type="password" autocomplete="off" id="agent-key" required>
+          <label for="agent-model">Model</label><select id="agent-model"><option>gemini-3.1-flash-lite</option><option>gemini-2.5-flash</option></select>
+          <p>Gemini receives the task and tool results. Sample mode uses fixed chapters and ignores the search filters.</p>
+          <button class="primary small" id="agent-run">Build &amp; save playlist</button>
+        </fieldset>
+        <button type="button" class="text-button" hidden id="agent-stop">Stop run</button>
+        <div id="agent-status" role="status"></div>
+        <div id="trace"></div><div id="agent-output"></div>
+        <button type="button" hidden id="export-log" class="text-button">Download session JSON</button>
+      </form>
       <div id="connection-notice" class="connection-notice" hidden><span aria-hidden="true">✳</span><p>One small setup, a world of ideas.<br><button id="connect-button" class="inline-button">Connect a YouTube API key</button> for recommendations.</p></div>
       <a id="youtube-fallback" class="youtube-fallback" href="https://www.youtube.com/" target="_blank" rel="noreferrer">Search directly on YouTube <span aria-hidden="true">↗</span></a>
 
