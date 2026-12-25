@@ -8,6 +8,7 @@ for (const [minutes,goal] of [
   [45, 'Rank the chapters, check the full series first, then keep the longest consecutive prefix that fits.'],
   [20, 'Filter by my available seconds and save the introductory chapter only.']
 ]) {
+  if (process.argv[2] && Number(process.argv[2]) !== minutes) continue;
   const log = [];
   const answer = await runAgent({ key, minutes, goal, sample: true,
     preferences: { topic: 'Neural networks', level: 'beginner' },

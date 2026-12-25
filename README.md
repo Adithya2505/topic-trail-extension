@@ -1,60 +1,27 @@
-# TopicTrail
+# TopicTrail · Week 3
 
-A Chrome side-panel extension for discovering YouTube explanations and building learning plans with Gemini.
+A Chrome side-panel agent that finds YouTube lessons, checks their combined duration and saves a local playlist. Gemini selects tools and revises the plan using their results. JavaScript checks IDs and time limits before writing anything.
 
-## Features
+## Try it in Chrome
 
-- Find videos by topic, experience level, language, watch time and caption availability.
-- Browse results, prioritise favourite channels and save videos to local playlists.
-- Generate a three-step learning plan with Gemini 2.5 Flash or Gemini 3.1 Flash-Lite.
-- Watch JSON stream as it arrives, then view the validated learning plan and YouTube search links.
-- Validate every completed model reply against a JSON schema, with one retry containing the validation error if needed.
+1. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the Week 3 folder containing `manifest.json`. No build or server is needed.
+2. Open TopicTrail from the extensions menu. Scroll to **Playlist agent** and click **Try 3 sample chapters in 45 minutes**. This uses three fixed neural network lessons and bypasses the topic and filters.
+3. Enter your Gemini key in the masked agent field. Chrome extensions cannot read Windows environment variables directly. The key stays in panel memory until closed. Choose **Build & save playlist**.
+4. Expand tool names and results to inspect arguments, purposes and returned data. Show the budget check, final summary and **Playlists** tab. **Download session JSON** exports the current run. Review personal prompts and titles before publishing.
+5. For live search, save a YouTube Data API v3 key in Settings, choose **Live YouTube**, enter a topic above and set filters. Try “Python loops” with 30 total minutes and “Start with the basics, then show a practical exercise.” Language detection is approximate. The separate Week 2 learning-plan form still generates search links.
 
-## Install
+## Recorded examples
 
-1. Clone or download this repository.
-2. Open `chrome://extensions` in Chrome.
-3. Enable **Developer mode**, click **Load unpacked**, and select the folder containing `manifest.json`.
-4. Pin TopicTrail from the Extensions menu and click its icon to open the side panel.
+These are real Gemini sessions from the same agent module, using bundled metadata and an in-memory local playlist store in Node. They make no live YouTube requests. Each JSON file contains the initial task and tool schemas, turn numbers, model calls, results and final reply. Each request resends all preceding messages. Model choices may vary on replay.
 
-No build step or local server is required.
+| Session | Tools in execution order | Outcome |
+| --- | --- | --- |
+| [45 minutes](logs/sample-45.json) | search_youtube → calculate_watch_time → calculate_watch_time → create_playlist | All three took 54:08. Chapters 1–2 fit at 40:14. |
+| [20 minutes](logs/sample-20.json) | search_youtube → filter_videos → calculate_watch_time → create_playlist | Saved chapter 1 at 19:13. |
 
-## Find YouTube videos
+## Implementation
 
-1. Create a Google Cloud project, enable **YouTube Data API v3**, and create an API key restricted to that API.
-2. Open TopicTrail's Settings, paste the YouTube API key, and save it.
-3. Enter a topic, select your preferences, and press **Enter** in the topic field.
-4. Browse videos, add favourite channels, or save videos into local playlists.
-
-Language filtering uses available metadata and title clues, so it is approximate. Playlists are stored locally in your browser rather than your YouTube account.
-
-## Generate a learning plan
-
-1. Enter a topic and choose your experience level at the top.
-2. Scroll to **Build a learning trail with Gemini**.
-3. Enter your Gemini API key, choose a model, and click **Generate learning plan**.
-4. Watch the provisional JSON stream, then wait for **Validated** and three learning steps.
-
-Each step includes a goal and a YouTube search link. Plans generate search queries rather than verified video recommendations. You can cancel a request; requests time out after 90 seconds.
-
-The Gemini feature works independently of the YouTube API key. Its key stays in panel memory and is cleared when the panel closes. The topic, level, schema and any retry validation error are sent to Google's Gemini API. Your playlists, page contents and YouTube key are not sent to Gemini. The original YouTube key and saved preferences are stored in your browser profile. See **About & privacy** in the extension for more information.
-
-## Development
-
-Use Node.js 20 or newer:
-
-```sh
-npm ci
-npm test
-npm run check
-```
-
-To run the six-task comparison on both models, set `GEMINI_API_KEY` privately in your environment and run:
-
-```sh
-npm run benchmark
-```
-
-The benchmark writes [RESULTS.md](RESULTS.md) and [results/raw.json](results/raw.json), including success, JSON validity, latency and estimated token cost. API availability and results can vary. Never commit API keys or `.env` files.
-
-After editing extension files, click **Reload** at `chrome://extensions` and reopen the side panel.
+- [Agent loop](lib/agent.js) sends the complete Gemini conversation including function responses. Runs stop at 12 model turns, three searches or the timeout. A completed save persists even if the final summary fails.
+- [Tool definitions](lib/tools.js) include parameter schemas and corrective errors. Search uses YouTube metadata, filtering checks length, and ranking uses topic fit, level and engagement or sample chapter order. Only a checked, in-budget sequence of discovered videos can be saved.
+- [Panel](agent-panel.js) displays action summaries and expandable evidence. Chrome stores playlists and the YouTube key locally. Gemini receives task preferences and tool results. Keep keys out of prompts, recordings and source files.
+- For development use Node 22.13+ and run `npm ci`, `npm test` and `npm run check`. With GEMINI_API_KEY set, `node scripts/demo.mjs 45` regenerates the 45-minute transcript using API quota and overwrites that file. Omit the number to run all examples.
