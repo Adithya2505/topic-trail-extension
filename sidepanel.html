@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>TopicTrail</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="sidepanel.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="sidepanel.html" aria-label="TopicTrail home"><span class="brand-mark" aria-hidden="true">t<span>↗</span></span><span>topic<span class="brand-light">trail</span><small>FOLLOW YOUR CURIOSITY</small></span></a>
+      <button id="settings-toggle" class="icon-button" aria-label="Open settings" title="Settings" aria-expanded="false">⚙</button>
+    </header>
+
+    <section id="settings" class="settings-panel" hidden aria-labelledby="settings-heading">
+      <div class="section-top"><h2 id="settings-heading">Connect to YouTube</h2><button id="settings-close" class="text-button">Close</button></div>
+      <p>Use your own YouTube Data API v3 key. It stays in this Chrome profile and is sent only to Google for searches.</p>
+      <ol class="setup-steps"><li>Open <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noreferrer">Google Cloud</a> and enable YouTube Data API v3.</li><li>Create an API key under <strong>APIs &amp; Services → Credentials</strong>. Restrict it to YouTube Data API v3.</li><li>Paste it below. A personal extension key is visible to anyone with access to your profile; use your own key only.</li></ol>
+      <form id="key-form"><label for="api-key">YouTube API key</label><input id="api-key" type="password" placeholder="Paste your API key" autocomplete="off" spellcheck="false"><div class="settings-actions"><button class="primary small" type="submit">Save key</button><button id="remove-key" class="text-button" type="button">Remove key</button></div></form>
+      <p id="key-status" class="status" role="status"></p>
+      <p>Save your API key once, then enter a topic and press Enter. Everything runs in the extension; no local helper or startup script is needed.</p>
+      <button id="clear-data" class="text-button danger" type="button">Clear all local data</button>
+    </section>
+
+    <main>
+      <div class="eyebrow"><span class="status-dot"></span> A LITTLE CURIOSITY GOES A LONG WAY</div>
+      <h1>Your next<br><span>“oh, I get it.”</span></h1>
+      <p class="intro">Pick a topic. Find an explanation that clicks.</p>
+
+      <form id="search-form" class="search-form">
+        <label for="topic">What do you want to understand?</label>
+        <div class="topic-field"><span aria-hidden="true">⌕</span><input id="topic" name="topic" type="text" placeholder="e.g. How neural networks work" maxlength="200" required autocomplete="off"><button id="topic-clear" type="button" aria-label="Clear topic" hidden>×</button></div>
+        <div class="example-row"><span>Try</span><button type="button" data-topic="Neural networks">Neural networks</button><button type="button" data-topic="Black holes">Black holes</button><button type="button" data-topic="How to use Git">Git</button></div>
+
+        <fieldset class="level-field"><legend>Where are you starting?</legend><div class="segmented"><label><input type="radio" name="level" value="beginner" checked><span>Just starting</span></label><label><input type="radio" name="level" value="intermediate"><span>Know a little</span></label><label><input type="radio" name="level" value="advanced"><span>Go deeper</span></label></div></fieldset>
+        <div class="filter-row"><div><label for="duration">Time per video</label><select id="duration" name="duration"><option value="any">Any length</option><option value="quick">Up to 10 min</option><option value="focused">10–30 min</option><option value="deep">Over 30 min</option></select></div><div><label for="language">Language preference</label><select id="language" name="language"><option value="en">English</option><option value="hi">Hindi</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="ja">Japanese</option></select></div></div>
+        <p class="ranking-note">Ranked by topic fit, level, views and likes.</p>
+        <label class="check-label"><input id="prioritise-favourites" type="checkbox" checked>Prioritise my favourite channels</label>
+        <p class="ranking-note">Uses YouTube's language preference and available title/audio-language clues. Some videos may be in another language.</p>
+        <label class="check-label"><input id="captions" name="captions" type="checkbox">Only videos with captions</label>
+        <div id="search-hint" class="search-hint"><span id="search-label">Press Enter in the topic box to find videos</span><kbd>↵ Enter</kbd></div>
+      </form>
+
+      <div id="connection-notice" class="connection-notice" hidden><span aria-hidden="true">✳</span><p>One small setup, a world of ideas.<br><button id="connect-button" class="inline-button">Connect a YouTube API key</button> for recommendations.</p></div>
+      <a id="youtube-fallback" class="youtube-fallback" href="https://www.youtube.com/" target="_blank" rel="noreferrer">Search directly on YouTube <span aria-hidden="true">↗</span></a>
+
+      <div class="library-tabs" role="tablist" aria-label="Video lists"><button id="discover-tab" role="tab" aria-selected="true" aria-controls="discover-panel" tabindex="0">Discover</button><button id="saved-tab" role="tab" aria-selected="false" aria-controls="saved-panel" tabindex="-1">Playlists <span id="saved-count">0</span></button><button id="channels-tab" role="tab" aria-selected="false" aria-controls="channels-panel" tabindex="-1">Channels <span id="channels-count">0</span></button></div>
+      <section id="discover-panel" role="tabpanel" aria-labelledby="discover-tab">
+        <div id="search-status" role="status" aria-live="polite"></div>
+        <div id="loading" class="loading" hidden><div class="skeleton"></div><div class="skeleton"></div><p>Finding a good place to start…</p></div>
+        <div id="results"></div>
+        <nav id="pagination" class="pagination" aria-label="Video result pages" hidden><button id="previous-page" class="text-button" type="button">← Previous 5</button><span id="page-number" class="muted"></span><button id="next-page" class="primary small" type="button">Next 5 →</button></nav>
+        <div id="empty-state" class="empty-state"><div class="orbit" aria-hidden="true"><span>✦</span><i></i><b>↗</b></div><h2>Big ideas start here.</h2><p>Your next rabbit hole is one search away.<br>Five focused picks. Less scrolling, more learning.</p><button id="demo-button" class="text-button">Preview with sample videos →</button></div>
+      </section>
+      <section id="saved-panel" role="tabpanel" aria-labelledby="saved-tab" hidden>
+        <div class="section-top"><h2>Your playlists</h2><span class="muted">Stored in this plugin</span></div>
+        <form id="playlist-create-form"><label for="playlist-name">New playlist</label><div class="channel-add"><input id="playlist-name" maxlength="80" placeholder="e.g. Machine learning" required><button class="primary small" type="submit">Create</button></div></form>
+        <div id="playlist-controls" hidden><label for="playlist-select">Choose playlist</label><select id="playlist-select"></select><div class="playlist-actions"><button id="playlist-rename" class="text-button" type="button">Rename</button><button id="playlist-delete" class="text-button danger" type="button">Delete playlist</button></div></div>
+        <p id="playlist-status" class="status" role="status"></p><div id="saved-results"></div>
+      </section>
+      <section id="channels-panel" role="tabpanel" aria-labelledby="channels-tab" hidden>
+        <div class="section-top"><h2>Favourite channels</h2><span class="muted">Up to 10</span></div>
+        <p class="ranking-note">Relevant videos from these channels get first priority. We search each favourite for your topic when you press Enter.</p>
+        <form id="channel-form"><label for="channel-input">YouTube channel</label><div class="channel-add"><input id="channel-input" type="text" placeholder="@3blue1brown or channel URL" maxlength="300" autocomplete="off" required><button id="channel-add" class="primary small" type="submit">Add</button></div></form>
+        <p id="channel-status" class="status" role="status"></p><div id="channel-list"></div>
+        <p class="ranking-note">Adding a channel does not start a video search. Each favourite adds one YouTube search request the next time you press Enter.</p>
+      </section>
+    </main>
+    <footer><span class="youtube-mark" aria-hidden="true">▶</span> Videos from YouTube <span class="footer-dot">·</span> Curated for curiosity<a href="about.html" target="_blank" rel="noreferrer">About &amp; privacy</a></footer>
+  </div>
+  <dialog id="playlist-dialog"><form id="playlist-add-form"><div class="section-top"><h2>Save to a playlist</h2><button id="playlist-dialog-close" type="button" class="text-button">Close</button></div><p id="playlist-video-title" class="ranking-note"></p><label for="playlist-destination">Existing playlist</label><select id="playlist-destination"><option value="">Create a new playlist…</option></select><label for="playlist-new-name">Or create a new playlist</label><input id="playlist-new-name" maxlength="80" placeholder="New playlist name"><p id="playlist-dialog-status" class="status" role="status"></p><button id="playlist-save" class="primary small" type="submit">Save video</button></form></dialog>
+  <template id="video-template"><article class="video-card"><a class="thumbnail-link" target="_blank" rel="noreferrer"><img class="thumbnail" alt="" loading="lazy"><span class="thumbnail-placeholder" aria-hidden="true">▶</span><span class="duration-badge"></span><span class="start-badge" hidden>↗ START HERE</span></a><div class="video-body"><div class="video-heading"><span class="video-rank"></span><h3><a target="_blank" rel="noreferrer"></a></h3><button class="save-button icon-button" type="button" aria-pressed="false">♡</button></div><p class="video-meta"></p><p class="video-reason"></p><a class="watch-link" target="_blank" rel="noreferrer">Watch on YouTube <span aria-hidden="true">↗</span></a></div></article></template>
+<script type="module" src="ai-panel.js"></script>
+</body>
+</html>
